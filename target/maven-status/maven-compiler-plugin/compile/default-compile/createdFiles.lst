@@ -1,6 +1,0 @@
-com\hrvalidator\controller\DashboardController.class
-com\hrvalidator\service\CsvService.class
-com\hrvalidator\HrDataValidatorApplication.class
-com\hrvalidator\model\DashboardSummary.class
-com\hrvalidator\model\ValidationResult.class
-com\hrvalidator\service\ValidationService.class
