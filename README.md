@@ -1,4 +1,4 @@
-# HR Data Validator & Health Dashboard
+#  Data Validator & Health Dashboard
 
 A web-based HR CSV validation application built with **Java 17, Spring Boot, Thymeleaf, Apache Commons CSV and Chart.js**. This version replaces the earlier single-file Java Swing desktop interface with a layered Spring Boot web application.
 
