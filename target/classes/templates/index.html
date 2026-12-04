@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Data Health | Validator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" href="/">
+            <span class="brand-mark">H</span>
+            <span>people<span class="brand-light">check</span><small>HR DATA QUALITY</small></span>
+        </a>
+        <div class="side-label">WORKSPACE</div>
+        <a class="nav-item active" href="/"><span>▦</span> Overview</a>
+        <div class="sidebar-note">
+            <div class="shield">✓</div>
+            <strong>Privacy first</strong>
+            <p>Aadhaar values are masked in the dashboard and every CSV export.</p>
+        </div>
+        <div class="sidebar-footer"><span class="status-dot"></span> Local validation workspace</div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div><div class="eyebrow">DATA OPERATIONS / OVERVIEW</div><h1>HR Data Health</h1><p class="subtitle">Validate, understand and clean your employee onboarding data.</p></div>
+            <div class="top-pill"><span class="status-dot"></span> Validation engine ready</div>
+        </header>
+
+        <div class="alerts">
+            <div class="alert success" th:if="${success}" th:text="${success}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+        </div>
+
+        <section class="upload-panel">
+            <div class="upload-copy">
+                <div class="upload-icon">↥</div>
+                <div><h2>Bring in your HR data</h2><p>Upload a CSV file to run deterministic checks against every employee record.</p></div>
+            </div>
+            <form class="upload-actions" method="post" action="/upload" enctype="multipart/form-data">
+                <label class="file-picker"><input type="file" name="file" accept=".csv,text/csv" required><span>Choose CSV file</span></label>
+                <button class="btn btn-primary" type="submit">Upload &amp; validate <span>→</span></button>
+            </form>
+            <div class="upload-foot"><span>CSV format · Max 10 MB</span><form method="post" action="/sample"><button class="text-button" type="submit">✦ Load sample messy CSV</button></form></div>
+        </section>
+
+        <section class="section-heading"><div><h2>Quality snapshot</h2><p th:text="${hasData} ? 'Latest validation results' : 'Upload a file or load the sample dataset to get started'">Upload a file or load the sample dataset to get started</p></div>
+            <div class="export-actions" th:if="${hasData}">
+                <a class="btn btn-secondary" href="/download/clean">↓ Clean records CSV</a>
+                <a class="btn btn-outline" href="/download/errors">↓ Error report CSV</a>
+            </div>
+        </section>
+
+        <section class="metrics-grid">
+            <article class="metric-card"><div class="metric-top"><span>Total records</span><span class="metric-icon blue">▤</span></div><strong th:text="${summary.total}">0</strong><small>Rows processed</small></article>
+            <article class="metric-card"><div class="metric-top"><span>Valid records</span><span class="metric-icon green">✓</span></div><strong th:text="${summary.valid}">0</strong><small class="positive">Ready for import</small></article>
+            <article class="metric-card"><div class="metric-top"><span>Invalid records</span><span class="metric-icon red">!</span></div><strong th:text="${summary.invalid}">0</strong><small>Need attention</small></article>
+            <article class="metric-card quality-card"><div class="metric-top"><span>Data quality score</span><span class="metric-icon purple">◈</span></div><strong><span th:text="${summary.quality}">0.0</span><small class="percent">%</small></strong><div class="progress"><span th:style="'width:' + ${summary.quality} + '%'"></span></div></article>
+        </section>
+
+        <section class="content-grid">
+            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Department breakdown</h3><p>Employee records grouped by department</p></div><span class="panel-tag">BY DEPARTMENT</span></div>
+                <div class="chart-wrap" th:if="${hasData and !summary.departments.isEmpty()}"><canvas id="departmentChart"></canvas></div>
+                <div class="empty-chart" th:if="${!hasData or summary.departments.isEmpty()}"><span>▥</span><p>Department insights will appear here.</p></div>
+            </article>
+            <article class="panel checks-panel"><div class="panel-heading"><div><h3>Validation checks</h3><p>Rules applied to each row</p></div></div>
+                <ul class="check-list">
+                    <li><span class="check-symbol">✓</span><div><b>Identity &amp; contact</b><small>Name, email and 10-digit phone</small></div></li>
+                    <li><span class="check-symbol">✓</span><div><b>Sensitive identifier</b><small>12-digit Aadhaar format and masking</small></div></li>
+                    <li><span class="check-symbol">✓</span><div><b>Employment details</b><small>Date of joining and department</small></div></li>
+                    <li><span class="check-symbol">✓</span><div><b>Uniqueness</b><small>Duplicate employee ID detection</small></div></li>
+                </ul>
+            </article>
+        </section>
+
+        <section class="panel records-panel">
+            <div class="panel-heading records-heading"><div><h3>Validation results</h3><p>Row-level outcomes with clear reasons for rejected records</p></div><span class="record-count" th:text="${summary.total} + ' records'">0 records</span></div>
+            <div class="table-scroll" th:if="${hasData}">
+                <table>
+                    <thead><tr><th th:each="header : ${headers}" th:text="${header}">Column</th><th>Aadhaar (masked)</th><th>Status</th><th>Error reasons</th></tr></thead>
+                    <tbody>
+                    <tr th:each="row : ${rows}">
+                        <td th:each="header : ${headers}" th:if="${!#strings.equalsIgnoreCase(header, 'Aadhaar')}" th:text="${row.values.get(header)}">Value</td>
+                        <td th:if="${headers.?[ #strings.equalsIgnoreCase(#this, 'Aadhaar') ].size() > 0}" th:text="${row.maskedAadhaar}" class="masked">XXXX-XXXX-1234</td>
+                        <td th:unless="${headers.?[ #strings.equalsIgnoreCase(#this, 'Aadhaar') ].size() > 0}">—</td>
+                        <td><span class="status" th:classappend="${row.valid} ? ' valid' : ' invalid'" th:text="${row.status}">VALID</span></td>
+                        <td class="errors-cell" th:text="${#strings.listJoin(row.errors, '; ')}">—</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" th:unless="${hasData}"><div class="empty-icon">▤</div><h3>No records to display yet</h3><p>Load the sample CSV or upload your own HR data to see the validation dashboard.</p></div>
+            <div class="table-foot" th:if="${hasData}"><span><i class="status-dot"></i> Aadhaar values are masked for privacy</span><span>Showing all <b th:text="${summary.total}">0</b> records</span></div>
+        </section>
+        <footer>PeopleCheck · HR Data Validator <span>Built with Java &amp; Spring Boot</span></footer>
+    </main>
+</div>
+<script th:if="${hasData and !summary.departments.isEmpty()}" th:inline="javascript">
+    const labels = [[${departmentLabels}]];
+    const values = [[${departmentValues}]];
+    const canvas = document.getElementById('departmentChart');
+    new Chart(canvas, {
+        type: 'bar',
+        data: { labels, datasets: [{ data: values, backgroundColor: '#6379e8', borderRadius: 7, maxBarThickness: 34 }] },
+        options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { backgroundColor: '#17243b', padding: 12 } },
+            scales: {
+                x: { beginAtZero: true, ticks: { precision: 0, color: '#8994a7' }, grid: { color: '#edf0f5' }, border: { display: false } },
+                y: { ticks: { color: '#59677d' }, grid: { display: false }, border: { display: false } }
+            }
+        }
+    });
+</script>
+</body>
+</html>

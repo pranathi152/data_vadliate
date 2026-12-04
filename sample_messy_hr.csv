@@ -1,0 +1,11 @@
+Name,Email,Phone,Aadhaar,Date of Joining,Department,Employee ID
+Aarav Sharma,aarav.sharma@example.com,9876543210,123456789012,2024-01-15,Engineering,EMP001
+Diya Patel,diya.patel@example.com,9876543211,234567890123,15/02/2024,Human Resources,EMP002
+Kabir Nair,kabir.example.com,98765432,345678901234,2024-03-10,Finance,EMP003
+Meera Iyer,meera.iyer@example.com,9876543213,45678901234,2024-04-01,Engineering,EMP004
+,rohan@example.com,9876543214,567890123456,2024-04-12,Sales,EMP005
+Ishaan Gupta,ishaan@example.com,9876543215,678901234567,not-a-date,Sales,EMP006
+Ananya Rao,ananya.rao@example.com,9876543216,789012345678,2024-05-20,,EMP007
+Vikram Das,vikram.das@example.com,9876543217,890123456789,2024-06-05,Operations,EMP002
+Sara Khan,sara.khan@example.com,9876543218,901234567890,2024-06-18,Finance,EMP009
+Neil Joseph,neil.joseph@example.com,9876543219,012345678901,2024-07-01,Engineering,EMP010
