@@ -1,0 +1,8 @@
+Name,Email,Phone,Aadhaar,Date of Joining,Department,Employee ID
+Ravi Kumar,ravi@gmail.com,9876543210,123456789012,2025-01-15,IT,E001
+Priya Sharma,wrongemail,12345,12345678901,2025-15-40,,E002
+Kiran Reddy,kiran@gmail.com,9876543210,987654321098,15/02/2025,HR,E003
+Arun Kumar,arun@gmail.com,9876543210,111122223333,2025-03-10,IT,E001
+Sneha Rao,sneha@gmail.com,9876543210,222233334444,2025-04-20,Finance,E005
+Manoj,manojgmail.com,98765,333344445555,invalid,Sales,E006
+Anjali,anjali@gmail.com,9123456789,444455556666,2025-05-12,HR,E007
